@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Tamu Undangan</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#f2f3f5;
+  margin:0;
+  padding:20px;
+  display:flex;
+  justify-content:center;
+}
+
+.container{
+  width:100%;
+  max-width:520px;
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
+
+.header img{
+  width:45px;
+  height:45px;
+  object-fit:contain;
+  border-radius:8px;
+  border:1px solid #eee;
+}
+
+.header h1{
+  font-size:18px;
+  margin:0;
+}
+
+.header p{
+  font-size:12px;
+  margin:0;
+  color:#666;
+}
+
+/* INPUT */
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-size:14px;
+  outline:none;
+}
+
+textarea{
+  height:120px;
+  resize:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#111;
+  color:#fff;
+  font-weight:bold;
+}
+
+button:hover{
+  opacity:0.85;
+}
+
+/* RESULT */
+.result{
+  margin-top:15px;
+  background:#fafafa;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #eee;
+  white-space:pre-wrap;
+  max-height:250px;
+  overflow:auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HEADER + LOGO -->
+  <div class="header">
+    <img id="logoPreview" src="https://via.placeholder.com/80" alt="logo">
+    <div>
+      <h1>Generator Tamu Undangan</h1>
+      <p>by undang.in</p>
+    </div>
+  </div>
+
+  <!-- UPLOAD LOGO -->
+  <input type="file" accept="image/*" onchange="loadLogo(event)">
+
+  <!-- LINK UNDANGAN -->
+  <input id="baseLink" placeholder="Masukkan link undangan (https://...)">
+
+  <!-- 10 NAMA -->
+  <textarea id="namaList" placeholder="Masukkan 10 nama (ENTER tiap nama)
+Contoh:
+Budi
+Siti
+Rahma"></textarea>
+
+  <button onclick="generate()">Generate 10 Link</button>
+
+  <div class="result" id="hasil">Hasil muncul di sini</div>
+
+  <button onclick="copyAll()">Copy Semua Link</button>
+
+</div>
+
+<script>
+
+// GANTI LOGO PNG
+function loadLogo(event){
+  let file = event.target.files[0];
+  if(file){
+    let reader = new FileReader();
+    reader.onload = function(e){
+      document.getElementById("logoPreview").src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+  }
+}
+
+// GENERATE 10 TAMU
+function generate(){
+  let base = document.getElementById("baseLink").value.trim();
+  let list = document.getElementById("namaList").value.trim().split("\n");
+
+  if(!base){
+    alert("Masukkan link undangan!");
+    return;
+  }
+
+  let output = "";
+  let count = 0;
+
+  list.forEach((nama) => {
+    nama = nama.trim();
+    if(nama !== "" && count < 10){
+      let link = base + "?to=" + encodeURIComponent(nama);
+      output += (count+1) + ". " + nama + " → " + link + "\n";
+      count++;
+    }
+  });
+
+  document.getElementById("hasil").innerText = output || "Tidak ada nama valid";
+}
+
+// COPY SEMUA
+function copyAll(){
+  let text = document.getElementById("hasil").innerText;
+  navigator.clipboard.writeText(text);
+  alert("Semua link berhasil dicopy!");
+}
+
+</script>
+
+</body>
+</html>
